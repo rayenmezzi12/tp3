@@ -1,13 +1,19 @@
 services:
   web:
     build: .
+    image: tp2-api:${TAG:-latest}
     ports:
-      - "8000:8000"
+      - "${PORT:-8002}:8000"
     environment:
       REDIS_HOST: redis
     depends_on:
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   redis:
     image: redis:7-alpine
@@ -22,4 +28,3 @@ services:
 
 volumes:
   redis-data:
-
